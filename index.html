@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Paws</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3eaff;color:#493b59;font-family:Arial,sans-serif}
+header{text-align:center;padding:18px;background:#e6d5ff}
+h1{margin:0;font-size:27px}
+main{max-width:520px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 4px 15px #bda9d633}
+.pet{background:#eadfff;text-align:center;padding:25px;border-radius:18px}
+.cat{font-size:100px;display:inline-block;animation:breathe 2s infinite}
+@keyframes breathe{50%{transform:translateY(-5px)}}
+.stats{margin:12px 0}
+.stat{margin:10px 0}
+.track{height:13px;background:#eee3f5;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:#b18be8;border-radius:20px;transition:width .3s}
+button{border:0;background:#b58be8;color:white;padding:12px;border-radius:12px;font-weight:bold;font-size:14px;cursor:pointer}
+button:active{transform:scale(.96)}
+.buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.secondary{background:#eadfff;color:#59456e}
+.small{font-size:12px;color:#877a96}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.room{background:#f4eaff;border-radius:15px;padding:18px;text-align:center;min-height:110px}
+.item{display:inline-block;padding:8px;margin:4px;background:white;border-radius:10px}
+h2{font-size:18px;margin:0 0 12px}
+#message{min-height:22px;text-align:center;color:#8860b6;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>🐾 Pixel Paws</h1>
+<div class="small">Наш маленький виртуальный мир</div>
+</header>
+
+<main>
+<div class="card">
+<div class="row">
+<b>🐱 Мурчик</b>
+<span>⭐ Уровень <span id="level">1</span></span>
+</div>
+<div class="pet">
+<div class="cat" id="cat">🐱</div>
+<div id="mood">Мурчик рад тебя видеть!</div>
+<div class="small" id="age">Маленький котёнок</div>
+</div>
+<div class="stats">
+<div class="stat">🍗 Сытость <b id="foodNum">80</b>
+<div class="track"><div class="fill" id="foodBar"></div></div></div>
+<div class="stat">❤️ Здоровье <b id="healthNum">100</b>
+<div class="track"><div class="fill" id="healthBar"></div></div></div>
+<div class="stat">😊 Счастье <b id="happyNum">80</b>
+<div class="track"><div class="fill" id="happyBar"></div></div></div>
+<div class="stat">⚡ Энергия <b id="energyNum">80</b>
+<div class="track"><div class="fill" id="energyBar"></div></div></div>
+</div>
+<div class="row">
+<span>✨ Опыт: <b id="xp">0</b></span>
+<span>🪙 Монеты: <b id="coins">100</b></span>
+</div>
+</div>
+
+<div class="card">
+<h2>💗 Забота о Мурчике</h2>
+<div class="buttons">
+<button onclick="action('feed')">🍗 Покормить</button>
+<button onclick="action('play')">🎾 Играть</button>
+<button onclick="action('sleep')">🌙 Уложить спать</button>
+<button onclick="action('heal')">💊 Лечить</button>
+<button onclick="action('pet')">💕 Погладить</button>
+<button class="secondary" onclick="action('wash')">🛁 Умыть</button>
+</div>
+<p id="message"></p>
+</div>
+
+<div class="card">
+<h2>🏡 Наш домик</h2>
+<div class="room" id="room">
+<div style="font-size:35px">🪟 🌸 🐱 🌷</div>
+<div id="roomText">Уютный маленький домик</div>
+</div>
+<div class="small">Покупай украшения за монетки.</div>
+<div class="buttons" style="margin-top:12px">
+<button class="secondary" onclick="buy('🌻','Цветок',30)">🌻 Цветок · 30</button>
+<button class="secondary" onclick="buy('🛋️','Диван',60)">🛋️ Диван · 60</button>
+<button class="secondary" onclick="buy('🧸','Игрушка',40)">🧸 Игрушка · 40</button>
+<button class="secondary" onclick="buy('🌈','Радуга',80)">🌈 Радуга · 80</button>
+</div>
+<div id="inventory" style="margin-top:10px"></div>
+</div>
+
+<div class="card">
+<h2>🎁 Ежедневный подарок</h2>
+<p class="small">Заходи каждый день за монетками.</p>
+<button onclick="daily()">Получить подарок</button>
+</div>
+
+<div class="card">
+<h2>🎮 Мини-игра: Угадай число</h2>
+<p class="small">Попробуй угадать число от 1 до 5. За победу получишь монетки.</p>
+<div class="buttons">
+<button class="secondary" onclick="guess(1)">1</button>
+<button class="secondary" onclick="guess(2)">2</button>
+<button class="secondary" onclick="guess(3)">3</button>
+<button class="secondary" onclick="guess(4)">4</button>
+<button class="secondary" onclick="guess(5)">5</button>
+</div>
+<p id="gameMessage"></p>
+</div>
+
+<div class="card">
+<h2>🏆 Достижения</h2>
+<div id="achievements" class="small">Первые шаги — позаботься о Мурчике!</div>
+</div>
+
+<div class="card">
+<div class="row">
+<span class="small">Сохранение на этом устройстве</span>
+<span id="saveStatus">💾</span>
+</div>
+</div>
+</main>
+
+<script>
+const defaults={
+food:80,health:100,happy:80,energy:80,
+coins:100,xp:0,level:1,actions:0,
+inventory:[],achievements:[],lastDaily:"",
+lastDecay:Date.now(),lastGift:0
+};
+
+let s={...defaults,...JSON.parse(localStorage.getItem("pixelPaws")||"{}")};
+
+function save(){
+s.lastDecay=Date.now();
+localStorage.setItem("pixelPaws",JSON.stringify(s));
+document.getElementById("saveStatus").textContent="✅ Сохранено";
+}
+
+function clamp(n){return Math.max(0,Math.min(100,n))}
+
+function render(){
+["food","health","happy","energy"].forEach(k=>{
+document.getElementById(k+"Num").textContent=s[k];
+document.getElementById(k+"Bar").style.width=s[k]+"%";
+});
+document.getElementById("coins").textContent=s.coins;
+document.getElementById("xp").textContent=s.xp;
+document.getElementById("level").textContent=s.level;
+
+let age=s.level<4?"Маленький котёнок":s.level<8?"Подрастающий котик":"Взрослый кот";
+document.getElementById("age").textContent=age;
+
+document.getElementById("mood").textContent=
+s.food<25?"Мурчик хочет кушать...":
+s.energy<20?"Мурчик хочет спать...":
+s.happy<25?"Мурчик скучает...":"Мурчик счастлив! ❤️";
+
+document.getElementById("inventory").innerHTML=
+s.inventory.length?s.inventory.map(x=>'<span class="item">'+x+'</span>').join(""):"Пока домик пустой.";
+
+document.getElementById("room").style.background=
+s.inventory.includes("🌈")?"#e8dcff":"#f4eaff";
+
+document.getElementById("roomText").textContent=
+s.inventory.length?"Наш уютный домик ❤️":"Уютный маленький домик";
+
+document.getElementById("achievements").innerHTML=
+s.achievements.length?s.achievements.map(x=>"🏆 "+x).join("<br>"):"Пока нет достижений.";
+
+save();
+}
+
+function say(t){
+document.getElementById("message").textContent=t;
+}
+
+function xp(n){
+s.xp+=n;
+if(s.xp>=s.level*100){
+s.xp-=s.level*100;
+s.level++;
+say("🎉 Мурчик получил новый уровень!");
+}
+}
+
+function achievement(name){
+if(!s.achievements.includes(name)){
+s.achievements.push(name);
+}
+}
+
+function action(type){
+if(type==="feed"){
+if(s.coins<5)return say("Не хватает монет!");
+s.coins-=5;s.food=clamp(s.food+25);
+xp(5);say("🍗 Мурчик вкусно покушал!");
+}
+if(type==="play"){
+if(s.energy<15)return say("Мурчик слишком устал!");
+s.happy=clamp(s.happy+20);
+s.energy=clamp(s.energy-15);
+s.food=clamp(s.food-8);
+s.coins+=3;xp(10);
+say("🎾 Мурчик весело поиграл!");
+}
+if(type==="sleep"){
+s.energy=clamp(s.energy+35);
+s.health=clamp(s.health+5);
+say("🌙 Мурчик сладко поспал!");
+xp(5);
+}
+if(type==="heal"){
+if(s.coins<15)return say("Не хватает монет!");
+s.coins-=15;s.health=clamp(s.health+30);
+say("💊 Мурчик чувствует себя лучше!");
+xp(5);
+}
+if(type==="pet"){
+s.happy=clamp(s.happy+12);
+say("💕 Мурчик довольно мурлычет!");
+xp(3);
+}
+if(type==="wash"){
+s.happy=clamp(s.happy+8);
+s.health=clamp(s.health+3);
+say("🛁 Мурчик чистенький!");
+xp(3);
+}
+s.actions++;
+if(s.actions>=1)achievement("Первый уход");
+if(s.actions>=10)achievement("Заботливый хозяин");
+if(s.level>=5)achievement("Мурчик взрослеет");
+render();
+}
+
+function buy(icon,name,cost){
+if(s.coins<cost)return say("Не хватает монет!");
+if(s.inventory.includes(icon))return say("Это уже есть в домике!");
+s.coins-=cost;
+s.inventory.push(icon);
+achievement("Первое украшение");
+say("🏡 Куплено: "+name);
+render();
+}
+
+function daily(){
+let today=new Date().toDateString();
+if(s.lastDaily===today)return say("🎁 Подарок уже получен сегодня!");
+s.lastDaily=today;
+s.coins+=50;
+xp(10);
+say("🎁 Ты получил 50 монет!");
+render();
+}
+
+function guess(n){
+let answer=Math.floor(Math.random()*5)+1;
+if(n===answer){
+s.coins+=15;xp(5);
+document.getElementById("gameMessage").textContent="🎉 Угадал! +15 монет!";
+}else{
+document.getElementById("gameMessage").textContent="Не угадал! Было число "+answer;
+}
+render();
+}
+
+function decay(){
+let now=Date.now();
+let elapsed=Math.floor((now-s.lastDecay)/60000);
+if(elapsed>0){
+let steps=Math.min(elapsed,720);
+s.food=clamp(s.food-steps*0.15);
+s.happy=clamp(s.happy-steps*0.08);
+s.energy=clamp(s.energy-steps*0.08);
+if(s.food<15)s.health=clamp(s.health-steps*0.1);
+s.lastDecay=now;
+}
+}
+
+decay();
+render();
+</script>
+</body>
+</html>
