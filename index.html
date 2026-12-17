@@ -1,0 +1,494 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#f0e5ff">
+<title>Pixel Paws 9.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f0e5ff;color:#493b59;
+ font-family:Arial,sans-serif;
+ padding:15px;
+}
+.app{max-width:520px;margin:auto}
+header{text-align:center;margin:10px 0 18px}
+h1{margin:0;color:#8057a8;font-size:30px}
+.sub{color:#987eaa;font-size:13px;margin-top:5px}
+.card{
+ background:#fff;border-radius:20px;padding:16px;
+ margin-bottom:13px;
+ box-shadow:0 4px 15px #8e6ab31c;
+}
+.coins{
+ background:#fff0bd;color:#875b15;
+ padding:10px 16px;border-radius:15px;
+ display:inline-block;font-weight:bold;
+}
+.room{
+ background:linear-gradient(#c9e8ff 0 65%,#b4d99e 65%);
+ height:210px;border-radius:17px;
+ position:relative;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;
+}
+.window{
+ position:absolute;top:17px;left:20px;
+ width:65px;height:65px;background:#a5d9fa;
+ border:6px solid #fff;border-radius:8px;
+}
+.sun{
+ position:absolute;right:28px;top:20px;
+ font-size:30px;
+}
+.cat{
+ font-size:95px;z-index:2;
+ image-rendering:pixelated;
+ animation:bounce 1.8s infinite ease-in-out;
+ filter:drop-shadow(3px 5px 1px #5553);
+ cursor:pointer;
+ user-select:none;
+}
+@keyframes bounce{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-8px)}
+}
+.cat.sleep{animation:none;filter:brightness(.85)}
+.cat.sad{animation:none}
+.floor{
+ position:absolute;bottom:9px;font-size:25px;
+}
+.name{text-align:center;font-size:21px;font-weight:bold;margin:12px}
+.mood{text-align:center;color:#9979aa;font-size:13px}
+.stat{margin:13px 0}
+.stat-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.bar{height:12px;background:#eee7f5;border-radius:20px;overflow:hidden}
+.fill{height:100%;border-radius:20px;transition:width .3s}
+.green{background:#78c997}
+.pink{background:#ed91c2}
+.blue{background:#80b8eb}
+.orange{background:#f0b56d}
+h3{margin:0 0 13px;color:#8057a8}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+button{
+ border:0;border-radius:13px;padding:13px 8px;
+ background:#eee2ff;color:#67458b;
+ font-size:14px;font-weight:bold;cursor:pointer;
+}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4}
+.primary{background:#9b70c6;color:white}
+.shop-item{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:8px;padding:11px 0;border-bottom:1px solid #f0e9f6;
+}
+.shop-item:last-child{border:0}
+.small{font-size:12px;color:#9b8ba8;margin-top:4px}
+.shop-item button{padding:9px 13px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
+.tabs button{font-size:12px;padding:11px 3px}
+.tabs button.active{background:#9b70c6;color:white}
+.hidden{display:none!important}
+.notice{
+ background:#f3eaff;padding:11px;border-radius:12px;
+ text-align:center;font-size:13px;margin-top:10px;
+}
+.achievement{
+ display:flex;align-items:center;gap:12px;
+ padding:11px 0;border-bottom:1px solid #eee;
+}
+.achievement:last-child{border:0}
+.ach-icon{font-size:27px}
+.locked{opacity:.4}
+.footer{text-align:center;font-size:11px;color:#a28eaf;margin:18px}
+#miniArea{
+ text-align:center;background:#f7f1ff;
+ padding:18px;border-radius:15px;margin-top:10px;
+}
+#target{
+ font-size:55px;cursor:pointer;display:inline-block;
+ padding:15px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>🐾 Pixel Paws</h1>
+<div class="sub">Твой маленький пиксельный мир</div>
+</header>
+
+<div class="card" style="text-align:center">
+<div class="coins">🪙 <span id="coins">50</span> монет</div>
+</div>
+
+<div class="card">
+<div class="room" id="room">
+<div class="window"></div>
+<div class="sun">☀️</div>
+<div class="cat" id="cat" onclick="pet()">🐱</div>
+<div class="floor" id="decorFloor">🧸 🌼</div>
+</div>
+<div class="name" id="catName">Мурчик</div>
+<div class="mood" id="mood">Счастлив жить в своём домике!</div>
+</div>
+
+<div class="card">
+<h3>📊 Состояние котика</h3>
+<div id="stats"></div>
+</div>
+
+<div class="card">
+<h3>💜 Забота о котике</h3>
+<div class="actions">
+<button onclick="feed()">🍗 Покормить</button>
+<button onclick="play()">🎾 Поиграть</button>
+<button onclick="heal()">💊 Лечить</button>
+<button onclick="sleep()">🌙 Отдых</button>
+<button onclick="pet()">❤️ Погладить</button>
+<button onclick="clean()">🧹 Убраться</button>
+</div>
+<div class="notice" id="message">Мурчик ждёт твоего внимания!</div>
+</div>
+
+<div class="card">
+<div class="tabs">
+<button class="active" onclick="tab('shop',this)">🛍 Магазин</button>
+<button onclick="tab('games',this)">🎮 Игры</button>
+<button onclick="tab('ach',this)">🏆 Награды</button>
+</div>
+
+<div id="shop">
+<h3>🛍 Магазин</h3>
+<div id="shopItems"></div>
+</div>
+
+<div id="games" class="hidden">
+<h3>🎮 Мини-игры</h3>
+<p>Играй и зарабатывай монетки!</p>
+<div class="actions">
+<button onclick="startGame('click')">🐭 Лови мышку</button>
+<button onclick="startGame('memory')">🧠 Запомни котика</button>
+</div>
+<div id="miniArea">
+<div id="gameText">Выбери мини-игру!</div>
+<div id="target" onclick="targetClick()">🐭</div>
+<div id="gameExtra"></div>
+</div>
+</div>
+
+<div id="ach" class="hidden">
+<h3>🏆 Достижения</h3>
+<div id="achievements"></div>
+</div>
+</div>
+
+<div class="card">
+<h3>🏡 Мой домик</h3>
+<p class="small">Покупай предметы и обустраивай комнату.</p>
+<div id="homeItems"></div>
+</div>
+
+<div class="card">
+<h3>⚙️ Настройки</h3>
+<div class="actions">
+<button onclick="renameCat()">✏️ Имя котика</button>
+<button onclick="saveGame()">💾 Сохранить</button>
+</div>
+<p class="small" id="saveInfo">Автосохранение включено.</p>
+</div>
+<div class="footer">Pixel Paws 9.0 · Маленький мир большого счастья 🐾</div>
+</div>
+
+<script>
+const KEY="pixelPaws9Save";
+
+const defaults={
+ coins:50,
+ food:100,
+ happy:100,
+ health:100,
+ energy:100,
+ cleanliness:100,
+ name:"Мурчик",
+ fed:0,played:0,petted:0,healed:0,
+ games:0,earned:0,
+ owned:["toy"],
+ decor:"toy",
+ last:Date.now(),
+ sleepUntil:0,
+};
+let s={...defaults};
+let game=null;
+let memoryAnswer="";
+let memoryOptions=[];
+
+const shop=[
+ {id:"food",name:"🍗 Запас еды",price:10,desc:"+30 сытости"},
+ {id:"toy",name:"🧸 Мягкая игрушка",price:25,desc:"Украшение домика"},
+ {id:"flower",name:"🌼 Цветок",price:35,desc:"Украшение домика"},
+ {id:"bed",name:"🛏️ Уютная кроватка",price:60,desc:"Украшение домика"},
+ {id:"ball",name:"⚽ Мячик",price:45,desc:"Украшение домика"},
+ {id:"lamp",name:"💡 Лампа",price:50,desc:"Украшение домика"},
+ {id:"crown",name:"👑 Золотая корона",price:100,desc:"Украшение домика"}
+];
+
+const achievements=[
+ ["firstFeed","🍗","Первый обед","Покорми котика 1 раз",()=>s.fed>=1],
+ ["friend","❤️","Настоящий друг","Погладь котика 10 раз",()=>s.petted>=10],
+ ["player","🎾","Игрок","Поиграй 10 раз",()=>s.played>=10],
+ ["collector","🛍","Коллекционер","Купи 3 украшения",()=>s.owned.length>=3],
+ ["rich","🪙","Богач","Заработай 100 монет",()=>s.earned>=100],
+ ["gamer","🎮","Геймер","Заверши 5 мини-игр",()=>s.games>=5],
+ ["doctor","💊","Доктор","Вылечи котика",()=>s.healed>=1],
+ ["happy","🌈","Счастливый день","Доведи счастье до 100",()=>s.happy>=100]
+];
+
+function clamp(n){return Math.max(0,Math.min(100,n))}
+function saveGame(){
+ s.last=Date.now();
+ localStorage.setItem(KEY,JSON.stringify(s));
+ document.getElementById("saveInfo").textContent="💾 Прогресс сохранён!";
+}
+function loadGame(){
+ try{
+  const data=JSON.parse(localStorage.getItem(KEY));
+  if(data)s={...defaults,...data};
+ }catch(e){}
+ const elapsed=Math.max(0,Date.now()-s.last);
+ const hours=elapsed/3600000;
+ s.food=clamp(s.food-hours*5);
+ s.happy=clamp(s.happy-hours*3);
+ s.energy=clamp(s.energy-hours*4);
+ s.cleanliness=clamp(s.cleanliness-hours*2);
+ if(s.food<15)s.health=clamp(s.health-hours*2);
+ s.last=Date.now();
+}
+
+function say(t){
+ document.getElementById("message").textContent=t;
+}
+function addCoins(n){
+ s.coins+=n;
+ s.earned+=n;
+}
+function spend(n){
+ if(s.coins<n){say("Не хватает монеток! Поиграй и заработай 🪙");return false}
+ s.coins-=n;return true;
+}
+function feed(){
+ if(!spend(5))return;
+ s.food=clamp(s.food+30);
+ s.happy=clamp(s.happy+3);
+ s.fed++;
+ say("Ням-ням! Мурчик вкусно покушал 🍗");
+ update();
+}
+function play(){
+ if(s.energy<12){say("Котик устал. Дай ему отдохнуть 🌙");return}
+ s.energy=clamp(s.energy-12);
+ s.happy=clamp(s.happy+16);
+ s.food=clamp(s.food-5);
+ s.played++;
+ addCoins(3);
+ say("Весело поиграли! +3 монеты 🎾");
+ update();
+}
+function heal(){
+ if(s.health>=100){say("Котик совершенно здоров!");return}
+ if(!spend(12))return;
+ s.health=clamp(s.health+35);
+ s.healed++;
+ say("Котик чувствует себя лучше 💜");
+ update();
+}
+function sleep(){
+ s.energy=clamp(s.energy+30);
+ s.happy=clamp(s.happy+4);
+ say("Котик немного отдохнул 🌙");
+ update();
+}
+function pet(){
+ s.happy=clamp(s.happy+5);
+ s.petted++;
+ say("Мурчик довольно мурлычет ❤️");
+ update();
+}
+function clean(){
+ s.cleanliness=100;
+ s.happy=clamp(s.happy+3);
+ say("В домике теперь чисто! 🧹");
+ update();
+}
+function renameCat(){
+ let name=prompt("Как назовём котика?",s.name);
+ if(name&&name.trim()){
+  s.name=name.trim().slice(0,18);
+  update();
+ }
+}
+function tab(id,btn){
+ ["shop","games","ach"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id));
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+}
+function buy(id){
+ const item=shop.find(x=>x.id===id);
+ if(!item)return;
+ if(id==="food"){
+  if(!spend(item.price))return;
+  s.food=clamp(s.food+30);
+  say("Ты купил запас еды 🍗");
+ }else{
+  if(s.owned.includes(id)){say("У тебя уже есть этот предмет!");return}
+  if(!spend(item.price))return;
+  s.owned.push(id);
+  say("Новая покупка! Украшай свой домик 🏡");
+ }
+ update();
+}
+function decorate(id){
+ if(!s.owned.includes(id))return;
+ s.decor=id;
+ say("Домик стал уютнее! 🏡");
+ update();
+}
+function renderShop(){
+ document.getElementById("shopItems").innerHTML=shop.map(x=>{
+ const owned=s.owned.includes(x.id);
+ return `<div class="shop-item">
+ <div><b>${x.name}</b><div class="small">${x.desc}</div></div>
+ <button ${owned?"disabled":""} onclick="buy('${x.id}')">${owned?"Куплено":"🪙 "+x.price}</button>
+ </div>`;
+ }).join("");
+}
+function renderHome(){
+ const icons={toy:"🧸",flower:"🌼",bed:"🛏️",ball:"⚽",lamp:"💡",crown:"👑"};
+ document.getElementById("homeItems").innerHTML=s.owned.filter(x=>x!=="food").map(x=>
+ `<button style="margin:3px" class="${s.decor===x?"primary":""}" onclick="decorate('${x}')">${icons[x]} ${x===s.decor?"✓":"Выбрать"}</button>`
+ ).join("");
+ const extra={toy:"🧸",flower:"🌼",bed:"🛏️",ball:"⚽",lamp:"💡",crown:"👑"};
+ document.getElementById("decorFloor").textContent=extra[s.decor]||"🌼";
+}
+function renderAchievements(){
+ document.getElementById("achievements").innerHTML=achievements.map(a=>{
+ const done=a[4]();
+ return `<div class="achievement ${done?"":"locked"}">
+ <div class="ach-icon">${a[1]}</div>
+ <div><b>${a[2]} ${done?"✓":"🔒"}</b><div class="small">${a[3]}</div></div>
+ </div>`;
+ }).join("");
+}
+function update(){
+ document.getElementById("coins").textContent=s.coins;
+ document.getElementById("catName").textContent=s.name;
+ const mood=s.health<30?"Котику нездоровится… 💔":
+ s.food<20?"Котик проголодался 🍗":
+ s.energy<20?"Котик хочет спать 🌙":
+ s.happy>75?"Котик очень счастлив! 💜":"Котик ждёт твоей заботы!";
+ document.getElementById("mood").textContent=mood;
+ const bars=[
+ ["Сытость","food","🍗","green"],
+ ["Счастье","happy","💜","pink"],
+ ["Здоровье","health","❤️","blue"],
+ ["Энергия","energy","⚡","orange"],
+ ["Чистота","cleanliness","🧹","green"]
+ ];
+ document.getElementById("stats").innerHTML=bars.map(x=>
+ `<div class="stat"><div class="stat-head"><span>${x[2]} ${x[0]}</span><b>${Math.round(s[x[1]])}%</b></div>
+ <div class="bar"><div class="fill ${x[3]}" style="width:${s[x[1]]}%"></div></div></div>`
+ ).join("");
+ const cat=document.getElementById("cat");
+ cat.textContent=s.energy<10?"😴":s.health<25?"😿":"🐱";
+ cat.className="cat"+(s.energy<10?" sleep":s.health<25?" sad":"");
+ renderShop();
+ renderHome();
+ renderAchievements();
+ saveGame();
+}
+
+function startGame(type){
+ game={type,score:0,left:15,active:true};
+ document.getElementById("gameExtra").textContent="";
+ if(type==="click"){
+  document.getElementById("gameText").textContent="Лови мышку! У тебя 15 секунд.";
+  document.getElementById("target").textContent="🐭";
+  runTimer();
+ }else{
+  memoryAnswer=["🐱","🐶","🐰","🐼"][Math.floor(Math.random()*4)];
+  memoryOptions=["🐱","🐶","🐰","🐼"].sort(()=>Math.random()-.5);
+  document.getElementById("gameText").textContent="Запомни: "+memoryAnswer;
+  document.getElementById("target").textContent="👀";
+  game.active=false;
+  setTimeout(()=>{
+   if(!game||game.type!=="memory")return;
+   document.getElementById("gameText").textContent="Кого ты видел?";
+   document.getElementById("target").textContent="❓";
+   document.getElementById("gameExtra").innerHTML=memoryOptions.map(x=>
+    `<button onclick="memoryPick('${x}')">${x}</button>`
+   ).join(" ");
+   game.active=true;
+  },1800);
+ }
+}
+function runTimer(){
+ if(!game||!game.active)return;
+ if(game.left<=0){finishGame();return}
+ document.getElementById("gameExtra").textContent=
+ "Очки: "+game.score+" · Осталось: "+game.left+" сек.";
+ setTimeout(()=>{
+  if(!game||!game.active||game.type!=="click")return;
+  game.left--;
+  runTimer();
+ },1000);
+}
+function targetClick(){
+ if(!game||!game.active||game.type!=="click")return;
+ game.score++;
+ document.getElementById("gameText").textContent="Поймал! Ещё!";
+ document.getElementById("target").textContent=["🐭","🐹","🐭","🐁"][Math.floor(Math.random()*4)];
+}
+function memoryPick(x){
+ if(!game||!game.active||game.type!=="memory")return;
+ if(x===memoryAnswer){
+  game.score=1;
+  document.getElementById("gameText").textContent="Правильно! Отличная память!";
+ }else{
+  document.getElementById("gameText").textContent="Не угадал! Попробуй ещё раз.";
+ }
+ game.active=false;
+ finishGame();
+}
+function finishGame(){
+ if(!game)return;
+ game.active=false;
+ let reward=game.type==="click"?Math.max(1,Math.floor(game.score/2)):game.score?8:2;
+ addCoins(reward);
+ s.games++;
+ s.happy=clamp(s.happy+5);
+ document.getElementById("gameText").textContent="Игра окончена! Ты заработал "+reward+" монет 🪙";
+ document.getElementById("target").textContent="🏆";
+ document.getElementById("gameExtra").textContent="Молодец!";
+ game=null;
+ update();
+}
+
+loadGame();
+update();
+setInterval(()=>{
+ const now=Date.now();
+ const elapsed=Math.min(300000,Math.max(0,now-s.last));
+ const hours=elapsed/3600000;
+ s.food=clamp(s.food-hours*5);
+ s.happy=clamp(s.happy-hours*3);
+ s.energy=clamp(s.energy-hours*4);
+ s.cleanliness=clamp(s.cleanliness-hours*2);
+ if(s.food<15)s.health=clamp(s.health-hours*2);
+ s.last=now;
+ update();
+},60000);
+window.addEventListener("beforeunload",saveGame);
+</script>
+</body>
+</html>
